@@ -1215,7 +1215,7 @@ const localSongs: Song[] = [
     genre: "Indie / Acoustic",
     cover: "/images/sienna-spiro-the-end-of-the-world.jpg",
     src: "/music/sieena spiro.mp3",
-    lrc: "",
+    lrc: "/lyrics/sienna-spiro-the-end-of-the-world.lrc",
   },
   {
     id: 136,
@@ -1224,7 +1224,7 @@ const localSongs: Song[] = [
     genre: "R&B / Soul",
     cover: "/images/sza-open-arms.jpg",
     src: "/music/sza-openarms.mp3",
-    lrc: "",
+    lrc: "/lyrics/sza-open-arms.lrc",
   },
 ];
 
