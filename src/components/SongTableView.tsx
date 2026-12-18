@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import React from "react";
+import React, { memo, useMemo } from "react";
 import { Song } from "@/types";
 
 interface SongTableViewProps {
@@ -13,7 +13,7 @@ interface SongTableViewProps {
   onTogglePlaylist?: (song: Song) => void;
 }
 
-export default function SongTableView({
+function SongTableView({
   songs,
   currentSong,
   isPlaying,
@@ -23,10 +23,13 @@ export default function SongTableView({
   playlistSongIds = [],
   onTogglePlaylist,
 }: SongTableViewProps) {
+  const likedSet = useMemo(() => new Set(likedSongs), [likedSongs]);
+  const playlistSet = useMemo(() => new Set(playlistSongIds), [playlistSongIds]);
+
   if (!songs || songs.length === 0) return null;
 
   return (
-    <div className="w-full flex flex-col rounded-2xl overflow-hidden border border-white/6 bg-white/2 backdrop-blur-md">
+    <div className="w-full flex flex-col rounded-2xl overflow-hidden border border-white/6 bg-white/2">
       {/* Table Header */}
       <div className="grid grid-cols-[36px_1fr_auto] sm:grid-cols-[44px_1fr_130px_auto] md:grid-cols-[48px_1fr_160px_60px_60px_auto] items-center px-4 py-2.5 border-b border-white/5 text-[11px] font-bold uppercase tracking-wider text-white/40">
         <span className="text-center">#</span>
@@ -42,8 +45,8 @@ export default function SongTableView({
         {songs.map((song, idx) => {
           const isThisCurrent = currentSong?.id === song.id;
           const isThisPlaying = isThisCurrent && isPlaying;
-          const isLiked = likedSongs.includes(song.id);
-          const isInPlaylist = playlistSongIds.includes(song.id);
+          const isLiked = likedSet.has(song.id);
+          const isInPlaylist = playlistSet.has(song.id);
 
           return (
             <div
@@ -215,3 +218,5 @@ export default function SongTableView({
     </div>
   );
 }
+
+export default memo(SongTableView);

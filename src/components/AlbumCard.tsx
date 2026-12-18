@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
-import React, { useState } from "react";
+import React, { memo, useState } from "react";
 import { Song } from "@/types";
-import { motion } from "framer-motion";
 
 interface AlbumCardProps {
   data: Song;
@@ -15,7 +14,7 @@ interface AlbumCardProps {
   onTogglePlaylist?: (e: React.MouseEvent) => void;
 }
 
-export default function AlbumCard({
+function AlbumCard({
   data,
   isCurrentSong,
   isPlaying,
@@ -28,7 +27,7 @@ export default function AlbumCard({
   const [imageError, setImageError] = useState(false);
 
   return (
-    <motion.div
+    <div
       onClick={onPlay}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -39,17 +38,12 @@ export default function AlbumCard({
       role="button"
       tabIndex={0}
       aria-label={`Putar ${data.title} oleh ${data.artist}`}
-      whileHover={{ y: -6, scale: 1.02 }}
-      whileTap={{ scale: 0.96 }}
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 350, damping: 25 }}
-      className={`group relative flex flex-col gap-2.5 p-3 rounded-2xl cursor-pointer transition-all duration-300 ${
+      className={`group relative flex flex-col gap-2.5 p-3 rounded-2xl cursor-pointer transition-transform transition-colors duration-200 hover:-translate-y-1 active:scale-[0.98] [content-visibility:auto] [contain-intrinsic-size:auto_240px] ${
         isCurrentSong
           ? isPlaying
             ? "bg-white/8 border border-[#22c527]/50 animate-breathing-glow"
             : "bg-white/8 border border-[#22c527]/40 shadow-[0_4px_25px_rgba(34,197,39,0.15)]"
-          : "bg-white/3 hover:bg-white/7 border border-white/5 hover:border-white/10 hover:shadow-xl hover:shadow-black/50"
+          : "bg-white/3 hover:bg-white/7 border border-white/5 hover:border-white/10"
       }`}
     >
       {/* Cover Image Container with Inner Rim Light */}
@@ -59,8 +53,9 @@ export default function AlbumCard({
             src={data.cover}
             alt={data.title}
             loading="lazy"
+            decoding="async"
             onError={() => setImageError(true)}
-            className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-106 ${
+            className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${
               isCurrentSong && isPlaying ? "brightness-90" : ""
             }`}
           />
@@ -74,15 +69,15 @@ export default function AlbumCard({
         )}
 
         {/* Gradient Overlay for Cinematic Depth */}
-        <div className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+        <div className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none" />
 
         {/* Quick Like Heart Button (Top Right) */}
         <button
           onClick={onToggleLike}
-          className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-200 z-10 ${
+          className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-150 z-10 ${
             isLiked
-              ? "bg-black/60 text-[#22c527] scale-100 opacity-100 shadow-md shadow-[#22c527]/20"
-              : "bg-black/50 text-white/60 hover:text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:scale-110"
+              ? "bg-black/75 text-[#22c527] scale-100 opacity-100 shadow-md shadow-[#22c527]/20"
+              : "bg-black/65 text-white/70 hover:text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:scale-110"
           }`}
           aria-label={isLiked ? "Hapus dari favorit" : "Tambah ke favorit"}
           title={isLiked ? "Hapus dari Favorit" : "Tambah ke Favorit"}
@@ -96,10 +91,10 @@ export default function AlbumCard({
         {onTogglePlaylist && (
           <button
             onClick={onTogglePlaylist}
-            className={`absolute top-2.5 left-2.5 w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-200 z-10 ${
+            className={`absolute top-2.5 left-2.5 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-150 z-10 ${
               isInPlaylist
                 ? "bg-[#22c527] text-black opacity-100 shadow-md shadow-[#22c527]/20"
-                : "bg-black/50 text-white/60 hover:text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:scale-110"
+                : "bg-black/65 text-white/70 hover:text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:scale-110"
             }`}
             aria-label="Kelola playlist untuk lagu ini"
             title={isInPlaylist ? "Lagu ada di playlist · Kelola playlist" : "Tambahkan ke playlist"}
@@ -114,10 +109,10 @@ export default function AlbumCard({
 
         {/* Play / Pause Overlay Icon (Center) */}
         <div
-          className={`absolute inset-0 flex items-center justify-center transition-all duration-300 pointer-events-none ${
+          className={`absolute inset-0 flex items-center justify-center transition-opacity duration-200 pointer-events-none ${
             isCurrentSong
-              ? "opacity-100 bg-black/30 backdrop-blur-[1px]"
-              : "opacity-0 group-hover:opacity-100 bg-black/35 backdrop-blur-[1px]"
+              ? "opacity-100 bg-black/30"
+              : "opacity-0 group-hover:opacity-100 bg-black/35"
           }`}
         >
           <div
@@ -180,6 +175,8 @@ export default function AlbumCard({
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
+
+export default memo(AlbumCard);

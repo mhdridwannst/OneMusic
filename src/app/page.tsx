@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Song } from "@/types";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { defaultSongs } from "@/data/defaultSongs";
@@ -46,6 +46,7 @@ export default function Home() {
 
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [showToast, setShowToast] = useState(false);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sharedSongHandled = useRef(false);
 
   const auth = useAuth();
@@ -64,28 +65,26 @@ export default function Home() {
   // Hook Player
   const player = useAudioPlayer(songs);
 
+  // --- TOAST HELPER ---
+  const triggerToast = useCallback((msg: string) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToastMsg(msg);
+    setShowToast(true);
+    toastTimerRef.current = setTimeout(() => setShowToast(false), 2200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
   // --- 1. FETCH DATA DARI API ---
   useEffect(() => {
     let isMounted = true;
-    let hasCachedSongs = false;
-    try {
-      const cached = JSON.parse(
-        sessionStorage.getItem("onemusic_song_catalog") || "null",
-      );
-      if (Array.isArray(cached) && cached.length > 0) {
-        hasCachedSongs = true;
-        setSongs(cached);
-        player.setPlaylist(cached);
-        setIsLoading(false);
-      }
-    } catch (error) {
-      console.warn("Failed to load cached song catalog:", error);
-    }
-
-    if (!hasCachedSongs) {
-      setSongs(defaultSongs);
-      player.setPlaylist(defaultSongs);
-    }
+    // Immediately hydrate with bundled defaultSongs (0ms) to avoid stale sessionStorage flashes
+    setSongs(defaultSongs);
+    player.setPlaylist(defaultSongs);
     setIsLoading(false);
 
     const fetchSongs = async () => {
@@ -97,10 +96,9 @@ export default function Home() {
           );
         }
         const data: Song[] = await response.json();
-        if (isMounted) {
+        if (isMounted && Array.isArray(data) && data.length > 0) {
           setSongs(data);
           player.setPlaylist(data);
-          sessionStorage.setItem("onemusic_song_catalog", JSON.stringify(data));
           setLoadError(null);
           setIsLoading(false);
         }
@@ -159,7 +157,7 @@ export default function Home() {
     if (player.audioError) {
       triggerToast(player.audioError);
     }
-  }, [player.audioError]);
+  }, [player.audioError, triggerToast]);
 
   useEffect(() => {
     if (sharedSongHandled.current || songs.length === 0) return;
@@ -296,32 +294,6 @@ export default function Home() {
     selectedPlaylistId,
   ]);
 
-  const recommendedSongs = useMemo(() => {
-    if (!player.currentSong) return songs.slice(0, 5);
-
-    const currentGenre = (player.currentSong.genre || "").toLowerCase();
-    return songs
-      .filter((song) => song.id !== player.currentSong?.id)
-      .map((song) => {
-        const genre = (song.genre || "").toLowerCase();
-        const sameGenre = currentGenre && genre.includes(currentGenre);
-        const liked = player.likedSongs.includes(song.id);
-        const recentlyPlayedSong = recentlyPlayed.some(
-          (recent) => recent.id === song.id,
-        );
-        return {
-          song,
-          score:
-            (sameGenre ? 3 : 0) +
-            (liked ? 2 : 0) +
-            (recentlyPlayedSong ? 1 : 0),
-        };
-      })
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 5)
-      .map(({ song }) => song);
-  }, [player.currentSong, player.likedSongs, recentlyPlayed, songs]);
-
   // Sync playlist aktif ke hook player
   useEffect(() => {
     if (!isLoading) {
@@ -330,34 +302,37 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [displayedSongs, isLoading]);
 
-  // --- TOAST HELPER ---
-  const triggerToast = (msg: string) => {
-    setToastMsg(msg);
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 2200);
-  };
+  const { currentSong, likedSongs, toggleLike } = player;
 
-  const handleToggleLikeCurrent = () => {
-    if (player.currentSong) {
-      const isLiked = player.likedSongs.includes(player.currentSong.id);
-      player.toggleLike(player.currentSong.id);
+  const handleToggleLikeCurrent = useCallback(() => {
+    if (currentSong) {
+      const isLiked = likedSongs.includes(currentSong.id);
+      toggleLike(currentSong.id);
       triggerToast(isLiked ? "Dihapus dari Favorit" : "Ditambahkan ke Favorit");
     }
-  };
+  }, [currentSong, likedSongs, toggleLike, triggerToast]);
 
-  const handleToggleLikeSong = (song: Song) => {
-    const isLiked = player.likedSongs.includes(song.id);
-    player.toggleLike(song.id);
-    triggerToast(
-      isLiked
-        ? `"${song.title}" Dihapus dari Favorit`
-        : `"${song.title}" Disimpan ke Favorit`,
-    );
-  };
+  const handleToggleLikeSong = useCallback(
+    (song: Song) => {
+      const isLiked = likedSongs.includes(song.id);
+      toggleLike(song.id);
+      triggerToast(
+        isLiked
+          ? `"${song.title}" Dihapus dari Favorit`
+          : `"${song.title}" Disimpan ke Favorit`,
+      );
+    },
+    [likedSongs, toggleLike, triggerToast],
+  );
 
-  const handleTogglePlaylist = (song: Song) => {
+  const handleViewAllSleep = useCallback(() => setActiveTab("Fokus & Malam"), []);
+  const handleViewAllIndo = useCallback(() => setActiveTab("Indonesian Hits"), []);
+  const handleViewAllKpop = useCallback(() => setActiveTab("K-Pop"), []);
+  const handleViewAllChill = useCallback(() => setActiveTab("Santai"), []);
+
+  const handleTogglePlaylist = useCallback((song: Song) => {
     setPickerSong(song);
-  };
+  }, []);
 
   const handleAddSongToPlaylist = async (playlistId: string, songId: number) => {
     const added = await playlistLibrary.addSongToPlaylist(playlistId, songId);
@@ -599,7 +574,7 @@ export default function Home() {
                 onToggleLike={handleToggleLikeSong}
                 playlistSongIds={playlistSongIds}
                 onTogglePlaylist={handleTogglePlaylist}
-                onViewAll={() => setActiveTab("Fokus & Malam")}
+                onViewAll={handleViewAllSleep}
               />
 
               {/* Row 2: Viral & Trending */}
@@ -630,7 +605,7 @@ export default function Home() {
                 onToggleLike={handleToggleLikeSong}
                 playlistSongIds={playlistSongIds}
                 onTogglePlaylist={handleTogglePlaylist}
-                onViewAll={() => setActiveTab("Indonesian Hits")}
+                onViewAll={handleViewAllIndo}
               />
 
               {/* Row 4: Asian & K-Pop Wave */}
@@ -646,7 +621,7 @@ export default function Home() {
                 onToggleLike={handleToggleLikeSong}
                 playlistSongIds={playlistSongIds}
                 onTogglePlaylist={handleTogglePlaylist}
-                onViewAll={() => setActiveTab("K-Pop")}
+                onViewAll={handleViewAllKpop}
               />
 
               {/* Row 5: Chill & Lo-Fi Night */}
@@ -662,7 +637,7 @@ export default function Home() {
                 onToggleLike={handleToggleLikeSong}
                 playlistSongIds={playlistSongIds}
                 onTogglePlaylist={handleTogglePlaylist}
-                onViewAll={() => setActiveTab("Santai")}
+                onViewAll={handleViewAllChill}
               />
             </>
           )}

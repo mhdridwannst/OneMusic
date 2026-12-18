@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FocusEvent } from "react";
+import { memo, useEffect, useState, type FocusEvent } from "react";
 import Image from "next/image";
 import type { Song } from "@/types";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -13,7 +13,7 @@ interface HeroCarouselProps {
   onTogglePlay: () => void;
 }
 
-export default function HeroCarousel({
+function HeroCarousel({
   songs,
   currentSong,
   isPlaying,
@@ -437,3 +437,5 @@ export default function HeroCarousel({
     </section>
   );
 }
+
+export default memo(HeroCarousel);

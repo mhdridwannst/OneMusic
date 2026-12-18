@@ -331,7 +331,7 @@ export function useAudioPlayer(songs: Song[]) {
     }
   };
 
-  const toggleLike = (songId: number) => {
+  const toggleLike = useCallback((songId: number) => {
     setLikedSongs((prev) => {
       const newLiked = prev.includes(songId)
         ? prev.filter((id) => id !== songId)
@@ -339,7 +339,7 @@ export function useAudioPlayer(songs: Song[]) {
       localStorage.setItem("likedSongs", JSON.stringify(newLiked));
       return newLiked;
     });
-  };
+  }, []);
 
   const toggleShuffle = () => setIsShuffle(!isShuffle);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { triggerHaptic } from "@/lib/haptics";
 
 export type EqPresetId =
@@ -82,18 +82,18 @@ export default function EqualizerModal({
   onClose,
   isPlaying = false,
 }: EqualizerModalProps) {
-  const [activePresetId, setActivePresetId] = useState<EqPresetId>("normal");
-
-  useEffect(() => {
+  const [activePresetId, setActivePresetId] = useState<EqPresetId>(() => {
+    if (typeof window === "undefined") return "normal";
     try {
       const saved = localStorage.getItem("onemusic_eq_preset") as EqPresetId | null;
       if (saved && EQ_PRESETS.some((p) => p.id === saved)) {
-        setActivePresetId(saved);
+        return saved;
       }
     } catch {
       // Fallback
     }
-  }, []);
+    return "normal";
+  });
 
   const handleSelectPreset = (id: EqPresetId) => {
     triggerHaptic("medium");

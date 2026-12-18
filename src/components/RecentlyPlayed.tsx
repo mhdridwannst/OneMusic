@@ -1,4 +1,4 @@
-import React from "react";
+import React, { memo } from "react";
 import Image from "next/image";
 import { Song } from "@/types";
 
@@ -10,7 +10,7 @@ interface RecentlyPlayedProps {
   onClear: () => void;
 }
 
-export default function RecentlyPlayed({
+function RecentlyPlayed({
   songs,
   currentSong,
   isPlaying,
@@ -179,3 +179,5 @@ export default function RecentlyPlayed({
     </section>
   );
 }
+
+export default memo(RecentlyPlayed);

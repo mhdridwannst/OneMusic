@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useId, useRef } from "react";
+import { memo, useCallback, useId, useMemo, useRef } from "react";
 import type { Song } from "@/types";
 import AlbumCard from "./AlbumCard";
 
@@ -19,7 +19,7 @@ interface SongRowSectionProps {
   onViewAll?: () => void;
 }
 
-export default function SongRowSection({
+function SongRowSection({
   title,
   subtitle,
   icon = "ri-fire-fill",
@@ -35,6 +35,8 @@ export default function SongRowSection({
 }: SongRowSectionProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrollId = useId();
+  const likedSet = useMemo(() => new Set(likedSongs), [likedSongs]);
+  const playlistSet = useMemo(() => new Set(playlistSongIds), [playlistSongIds]);
 
   const handleScroll = useCallback((direction: "left" | "right") => {
     const container = scrollRef.current;
@@ -215,9 +217,9 @@ export default function SongRowSection({
           {songs.map((song) => {
             const isThisCurrent = currentSong?.id === song.id;
 
-            const isLiked = likedSongs.includes(song.id);
+            const isLiked = likedSet.has(song.id);
 
-            const isInPlaylist = playlistSongIds.includes(song.id);
+            const isInPlaylist = playlistSet.has(song.id);
 
             return (
               <div
@@ -253,3 +255,5 @@ export default function SongRowSection({
     </section>
   );
 }
+
+export default memo(SongRowSection);

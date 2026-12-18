@@ -14,7 +14,7 @@ export async function GET() {
     NextResponse.json(songs, {
       status: 200,
       headers: {
-        "Cache-Control": "public, max-age=60, stale-while-revalidate=300",
+        "Cache-Control": "public, max-age=30, stale-while-revalidate=60",
       },
     });
   const controller = new AbortController();

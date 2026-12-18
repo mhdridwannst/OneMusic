@@ -348,7 +348,7 @@ export default function FullPlayer({
           {/* DYNAMIC AMBIENT BACKDROP */}
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <div
-              className="absolute inset-0 bg-cover bg-center blur-[120px] opacity-40 scale-150 transition-all duration-1000"
+              className="absolute inset-0 bg-cover bg-center blur-3xl opacity-35 scale-125 transition-opacity duration-500"
               style={{ backgroundImage: `url('${currentSong.cover}')` }}
             ></div>
             <div className="absolute inset-0 bg-linear-to-b from-black/50 via-[#09090b]/85 to-[#09090b]"></div>
