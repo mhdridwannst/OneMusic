@@ -1208,6 +1208,24 @@ const localSongs: Song[] = [
     src: "/music/arijit-singh-channa-mereya-slowed-lofi.mp3",
     lrc: "/lyrics/arijit-singh-channa-mereya-slowed-lofi.lrc",
   },
+  {
+    id: 135,
+    title: "The End of the World",
+    artist: "Sienna Spiro",
+    genre: "Indie / Acoustic",
+    cover: "/images/sienna-spiro-the-end-of-the-world.jpg",
+    src: "/music/sieena spiro.mp3",
+    lrc: "",
+  },
+  {
+    id: 136,
+    title: "Open Arms (feat. Travis Scott)",
+    artist: "SZA",
+    genre: "R&B / Soul",
+    cover: "/images/sza-open-arms.jpg",
+    src: "/music/sza-openarms.mp3",
+    lrc: "",
+  },
 ];
 
 export const defaultSongs: Song[] = localSongs.map((song) => ({
