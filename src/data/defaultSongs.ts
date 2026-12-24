@@ -1231,8 +1231,9 @@ const localSongs: Song[] = [
     title: "Coming Up Roses",
     artist: "Harry Styles",
     genre: "Pop",
-    cover: "/images/cur.jpg",
+    cover: "/images/curs.jpg",
     src: "/music/Harry Styles - Coming Up Roses.mp3",
+    lrc: "/lyrics/cur.lrc",
   },
   {
     id: 138,
@@ -1241,6 +1242,16 @@ const localSongs: Song[] = [
     genre: "Indie / Acoustic",
     cover: "/images/hm.jpg",
     src: "/music/Rex Orange County - Hannah Montana.mp3",
+    lrc: "/lyrics/hm.lrc",
+  },
+  {
+    id: 139,
+    title: "Ramayana Mangal Rang",
+    artist: "Arijit Singh, Shreya Ghoshal",
+    genre: "Indian / Devotional",
+    cover: "/images/mangal.png",
+    src: "/music/Arijit Singh,  Shreya Ghoshal -  Ramayana Mangal Rang.mp3",
+    lrc: "/lyrics/mangal.lrc",
   },
 ];
 
