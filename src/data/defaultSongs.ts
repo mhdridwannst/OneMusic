@@ -1226,6 +1226,22 @@ const localSongs: Song[] = [
     src: "/music/sza-openarms.mp3",
     lrc: "/lyrics/sza-open-arms.lrc",
   },
+  {
+    id: 137,
+    title: "Coming Up Roses",
+    artist: "Harry Styles",
+    genre: "Pop",
+    cover: "/images/cur.jpg",
+    src: "/music/Harry Styles - Coming Up Roses.mp3",
+  },
+  {
+    id: 138,
+    title: "Hannah Montana",
+    artist: "Rex Orange County",
+    genre: "Indie / Acoustic",
+    cover: "/images/hm.jpg",
+    src: "/music/Rex Orange County - Hannah Montana.mp3",
+  },
 ];
 
 export const defaultSongs: Song[] = localSongs.map((song) => ({
