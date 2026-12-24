@@ -162,9 +162,10 @@ export default function Home() {
   useEffect(() => {
     if (sharedSongHandled.current || songs.length === 0) return;
 
-    const sharedSongId = Number(
-      new URLSearchParams(window.location.search).get("song"),
-    );
+    const songParam = new URLSearchParams(window.location.search).get("song");
+    if (!songParam) return;
+
+    const sharedSongId = Number(songParam);
     if (!Number.isInteger(sharedSongId)) return;
 
     const sharedSong = songs.find((song) => song.id === sharedSongId);

@@ -60,7 +60,6 @@ export function useAudioPlayer(songs: Song[]) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playPromiseRef = useRef<Promise<void> | null>(null);
   const initialVolumeRef = useRef<number>(getStoredVolume());
-  const hasRestoredStateRef = useRef(false);
 
   // Ref untuk menyimpan Playlist/Antrian yang sedang aktif
   const playlistRef = useRef<Song[]>(songs);
@@ -220,7 +219,6 @@ export function useAudioPlayer(songs: Song[]) {
         setCurrentSong(song);
         setAudioError(null);
         setProgress(0);
-        localStorage.setItem("lastSongId", song.id.toString());
       }
       if (options?.autoplay !== false) {
         safePlay(audio);
@@ -367,43 +365,7 @@ export function useAudioPlayer(songs: Song[]) {
     };
   }, []);
 
-  // 2. Load persisted state after the playlist is available
-  useEffect(() => {
-    if (songs.length === 0 || hasRestoredStateRef.current) return;
-    hasRestoredStateRef.current = true;
-    let restoreTimer: ReturnType<typeof setTimeout> | undefined;
-
-    try {
-      const savedVol = localStorage.getItem("volume");
-      if (savedVol) {
-        const vol = parseFloat(savedVol);
-        if (Number.isFinite(vol)) {
-          const safeVolume = Math.max(0, Math.min(1, vol));
-          initialVolumeRef.current = safeVolume;
-          if (audioRef.current) audioRef.current.volume = safeVolume;
-        }
-      }
-
-      const lastSongId = localStorage.getItem("lastSongId");
-      if (lastSongId) {
-        const foundSong = songs.find((s) => s.id === Number(lastSongId));
-        if (foundSong) {
-          restoreTimer = setTimeout(() => {
-            setCurrentSong(foundSong);
-            if (audioRef.current) audioRef.current.src = foundSong.src;
-          }, 0);
-        }
-      }
-    } catch (error) {
-      console.warn("Failed to restore audio preferences:", error);
-    }
-
-    return () => {
-      if (restoreTimer) clearTimeout(restoreTimer);
-    };
-  }, [songs]);
-
-  // 3. Audio Listeners
+  // 2. Audio Listeners
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -448,7 +410,7 @@ export function useAudioPlayer(songs: Song[]) {
     };
   }, [handleNext, repeatMode, isShuffle, safePlay, songs]);
 
-  // 4. Sleep Timer Effect with Smooth Fade-out
+  // 3. Sleep Timer Effect with Smooth Fade-out
   useEffect(() => {
     if (sleepTimerRemaining === null || sleepTimerRemaining <= 0) return;
 
@@ -481,7 +443,7 @@ export function useAudioPlayer(songs: Song[]) {
     return () => clearInterval(interval);
   }, [sleepTimerRemaining]);
 
-  // 5. MediaSession API (Lockscreen & OS Multimedia Controls)
+  // 4. MediaSession API (Lockscreen & OS Multimedia Controls)
   useEffect(() => {
     if (typeof window === "undefined" || !("mediaSession" in navigator)) return;
 
