@@ -563,7 +563,7 @@ const localSongs: Song[] = [
   {
     id: 63,
     title: "Save Your Tears (Remix)",
-    artist: "The Weeknd & Ariana Grande",
+    artist: "The Weekend & Ariana Grande",
     genre: "R&B / Soul",
     cover: "/images/tears.jpg",
     src: "/music/tears.mp3",
@@ -1252,6 +1252,15 @@ const localSongs: Song[] = [
     cover: "/images/mangal.png",
     src: "/music/Arijit Singh,  Shreya Ghoshal -  Ramayana Mangal Rang.mp3",
     lrc: "/lyrics/mangal.lrc",
+  },
+   {
+    id: 140,
+    title: "The Weeknd - Hong Kong (feat. 王菲季候風)",
+    artist: "The Weekenn ft Faye Wong",
+    genre: "R&B, Pop",
+    cover: "/images/hongkong.jpg",
+    src: "/music/The Weeknd - Hong Kong.mp3",
+    lrc: "/lyrics/hongkong.lrc",
   },
 ];
 
